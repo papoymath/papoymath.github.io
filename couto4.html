@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora Papoy Pro - Edición Educativa</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Inter:wght@300;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #00f2ff; 
+            --secondary: #b71c1c;
+            --bg: #05050a;
+            --card-bg: rgba(20, 20, 35, 0.9);
+            --text: #e0e0e0;
+            --accent: #ff0055;
+        }
+
+        body { 
+            font-family: 'Inter', sans-serif; 
+            background: radial-gradient(circle at center, #141428 0%, #05050a 100%);
+            color: var(--text);
+            margin: 0; 
+            display: flex; 
+            min-height: 100vh;
+        }
+
+        /* MENÚ LATERAL */
+        nav { 
+            width: 280px; 
+            background: rgba(8, 8, 16, 0.95); 
+            backdrop-filter: blur(10px);
+            border-right: 1px solid rgba(0, 242, 255, 0.3);
+            height: 100vh; 
+            position: fixed;
+            z-index: 100;
+        }
+
+        nav h2 { 
+            padding: 30px 20px; 
+            font-size: 1.2rem; 
+            color: var(--primary); 
+            text-shadow: 0 0 10px var(--primary); 
+            margin: 0; 
+            text-transform: uppercase;
+            font-family: 'Orbitron';
+            text-align: center;
+        }
+
+        nav button { 
+            width: 100%; padding: 18px 25px; border: none; background: none; 
+            color: #64748b; text-align: left; cursor: pointer; transition: 0.3s; 
+            font-weight: bold; border-left: 4px solid transparent;
+            font-family: 'Orbitron'; font-size: 0.9rem;
+        }
+
+        nav button.active, nav button:hover { 
+            background: rgba(0, 242, 255, 0.1); color: var(--primary); border-left: 4px solid var(--primary);
+        }
+
+        /* ÁREA PRINCIPAL */
+        main { margin-left: 280px; padding: 40px; width: calc(100% - 280px); }
+
+        .section { 
+            display: none; background: var(--card-bg); padding: 35px; 
+            border-radius: 20px; border: 1px solid rgba(0, 242, 255, 0.15);
+            box-shadow: 0 0 40px rgba(0,0,0,0.6);
+        }
+
+        .section.active { display: grid; grid-template-columns: 1.21fr 0.79fr; gap: 35px; }
+        
+        /* Modificador para la sección de inicio que abarca todo el ancho */
+        .section.full-width { grid-template-columns: 1fr; }
+
+        .controls { display: flex; flex-direction: column; justify-content: flex-start; }
+
+        .visual { 
+            background: rgba(0,0,0,0.5); 
+            border-radius: 15px; 
+            padding: 20px; 
+            display: flex; 
+            flex-direction: column;
+            align-items: center; 
+            justify-content: center;
+            border: 1px solid rgba(255,255,255,0.05);
+            min-height: 350px;
+        }
+
+        h3 { 
+            color: var(--primary); margin-bottom: 5px; font-size: 1.6rem; 
+            font-family: 'Orbitron'; margin-top: 0;
+        }
+
+        /* TEXTO INFORMATIVO GUÍA */
+        .info-block {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+            font-size: 0.88rem;
+            line-height: 1.5;
+            color: #94a3b8;
+            border-left: 3px solid var(--primary);
+        }
+
+        /* Tarjetas informativas de inicio */
+        .grid-features {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin-top: 25px;
+        }
+        .feature-card {
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 20px;
+            border-radius: 12px;
+            transition: 0.3s;
+        }
+        .feature-card:hover {
+            border-color: var(--primary);
+            box-shadow: 0 0 15px rgba(0, 242, 255, 0.1);
+        }
+        .feature-card h4 {
+            font-family: 'Orbitron';
+            color: var(--primary);
+            margin-top: 0;
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+        }
+        .feature-card p {
+            font-size: 0.9rem;
+            color: #94a3b8;
+            line-height: 1.4;
+            margin: 0;
+        }
+
+        .input-group { margin-bottom: 12px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+        .dynamic-container { 
+            display: flex; flex-direction: column; gap: 10px; 
+            margin-bottom: 15px; max-height: 220px; overflow-y: auto; 
+            padding-right: 5px; background: rgba(0,0,0,0.2); padding: 10px; border-radius: 8px;
+        }
+
+        input, select { 
+            padding: 8px 12px; background: rgba(0, 0, 0, 0.7); border: 1px solid #444; 
+            border-radius: 6px; color: white; outline: none; width: 75px; 
+            font-family: 'Orbitron'; text-align: center; font-size: 0.9rem;
+            transition: 0.2s;
+        }
+        input:focus, select:focus { border-color: var(--primary); }
+
+        button.calc-btn { 
+            background: rgba(0, 242, 255, 0.05); color: var(--primary); border: 1px solid var(--primary);
+            padding: 14px 24px; border-radius: 8px; cursor: pointer; font-weight: bold;
+            transition: 0.3s; margin-top: 10px; font-family: 'Orbitron'; letter-spacing: 1px;
+        }
+        button.calc-btn:hover { background: var(--primary); color: black; box-shadow: 0 0 20px rgba(0,242,255,0.4); }
+        
+        button.action-btn {
+            background: rgba(255, 255, 255, 0.06); color: #fff; border: 1px solid #444;
+            padding: 8px 14px; border-radius: 6px; cursor: pointer; font-size: 0.8rem; font-family: 'Inter'; transition: 0.2s;
+        }
+        button.action-btn:hover { border-color: var(--primary); color: var(--primary); background: rgba(0,242,255,0.02); }
+
+        .result { 
+            margin-top: 20px; padding: 15px; background: rgba(255, 0, 85, 0.05); 
+            border-left: 4px solid var(--accent); border-radius: 6px;
+            font-family: 'Courier New', monospace; font-size: 0.95rem; color: #fff;
+            white-space: pre-line; box-shadow: inset 0 0 10px rgba(0,0,0,0.5);
+        }
+
+        canvas { max-width: 100% !important; }
+    </style>
+</head>
+<body>
+
+<nav>
+    <h2>Papoy Math</h2>
+    <button onclick="showSection('inicio', this)" class="active">🏠 Inicio</button>
+    <button onclick="showSection('fracciones', this)">🧩 Fracciones</button>
+    <button onclick="showSection('geo-analitica', this)">📐 Geo Analítica</button>
+    <button onclick="showSection('trigonometria', this)">🔄 Trigonometría</button>
+    <button onclick="showSection('circuitos', this)">⚡ Circuitos</button>
+</nav>
+
+<main>
+    <section id="inicio" class="section full-width active">
+        <div class="controls">
+            <h3>Ecosistema Educativo Papoy Math Pro</h3>
+            <div class="info-block" style="font-size: 1rem; line-height: 1.6;">
+                <strong>Bienvenidos a Papoy Math.</strong> Una suite analítica avanzada diseñada para estudiantes, ingenieros y entusiastas de las ciencias exactas. Esta plataforma fusiona el poder del cálculo algebraico estricto con representaciones gráficas interactivas y motores de simulación en tiempo real. El objetivo es transformar fórmulas abstractas en entornos visuales comprensibles y dinámicos.
+            </div>
+            
+            <h3 style="font-size: 1.3rem; margin-top: 15px;">Módulos de la Aplicación</h3>
+            <div class="grid-features">
+                <div class="feature-card">
+                    <h4>🧩 Operaciones con Fracciones</h4>
+                    <p>Procesamiento en cadena de múltiples fracciones. Resuelve de forma exacta mediante el Mínimo Común Múltiplo (MCM) y simplifica los resultados a su mínima expresión utilizando el algoritmo de Máximo Común Divisor (MCD) sin aproximaciones erróneas.</p>
+                </div>
+                <div class="feature-card">
+                    <h4>📐 Geometría Analítica</h4>
+                    <p>Análisis de posiciones y trayectorias espaciales en dos dimensiones. Permite calcular el vector y la distancia euclidiana entre coordenadas cartesianas mediante la implementación del teorema fundamental de Pitágoras.</p>
+                </div>
+                <div class="feature-card">
+                    <h4>🔄 Trigonometría Analítica</h4>
+                    <p>Descomposición formal de razones angulares en el plano circular unitario. Traduce grados sexagesimales a radianes analíticos para evaluar funciones de Seno, Coseno y pendientes de Tangente con protección contra indeterminaciones infinitas.</p>
+                </div>
+                <div class="feature-card">
+                    <h4>⚡ Circuitos Eléctricos y Ley de Ohm</h4>
+                    <p>Laboratorio virtual de electrónica con soporte dinámico hasta para 9 resistencias. Permite asociar configuraciones en Serie (estructuradas lado a lado en línea) o en Paralelo (apiladas verticalmente hacia abajo) vinculando fuentes de voltaje variables.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="fracciones" class="section">
+        <div class="controls">
+            <h3>Operaciones con Fracciones</h3>
+            <div class="info-block">
+                <strong>¿Qué hace?</strong> Realiza operaciones combinadas consecutivas respetando las leyes algebraicas.<br>
+                <strong>Mecánica de resolución:</strong> Convierte las expresiones usando el Mínimo Común Múltiplo (MCM). Al final, calcula el Máximo Común Divisor (MCD) algebraico para simplificar la fracción a su mínima expresión exacta sin errores decimales.
+            </div>
+            <div style="margin-bottom: 15px; display:flex; gap:10px;">
+                <button class="action-btn" onclick="addFraccionRow()">➕ Añadir Fracción</button>
+                <button class="action-btn" onclick="removeFraccionRow()">❌ Quitar Última</button>
+            </div>
+            <div id="fracciones-container" class="dynamic-container"></div>
+            <button class="calc-btn" onclick="calcFracciones()">CALCULAR OPERACIÓN</button>
+            <div id="res-fracciones" class="result">> Esperando datos...</div>
+        </div>
+        <div class="visual"><canvas id="chartFracciones"></canvas></div>
+    </section>
+
+    <section id="geo-analitica" class="section">
+        <div class="controls">
+            <h3>Geometría Analítica</h3>
+            <div class="info-block">
+                <strong>¿Qué hace?</strong> Determina la distancia euclidiana espacial exacta entre dos coordenadas cartesianas.<br>
+                <strong>Mecánica de resolución:</strong> Calcula el desplazamiento absoluto en X ($\Delta x$) y en Y ($\Delta y$). Con dichos catetos geométricos, aplica el Teorema de Pitágoras: $d = \sqrt{(x_2-x_1)^2 + (y_2-y_1)^2}$.
+            </div>
+            <div class="input-group">Punto 1 (X , Y): <input type="number" id="ga-x1" value="1"> <input type="number" id="ga-y1" value="2"></div>
+            <div class="input-group">Punto 2 (X , Y): <input type="number" id="ga-x2" value="5"> <input type="number" id="ga-y2" value="6"></div>
+            <button class="calc-btn" onclick="calcDistancia()">CALCULAR DISTANCIA</button>
+            <div id="res-ga" class="result">> Esperando coordenadas...</div>
+        </div>
+        <div class="visual"><canvas id="chartGA"></canvas></div>
+    </section>
+
+    <section id="trigonometria" class="section">
+        <div class="controls">
+            <h3>Trigonometría</h3>
+            <div class="info-block">
+                <strong>¿Qué hace?</strong> Extrae las proyecciones fundamentales de un vector angular (Seno, Coseno, Tangente).<br>
+                <strong>Mecánica de resolución:</strong> Transforma la entrada angular de grados sexagesimales a radianes matemáticos con la fórmula $\text{rad} = \text{deg} \cdot \frac{\pi}{180}$. Analiza límites específicos para prevenir divisiones sobre cero en la función Tangente.
+            </div>
+            <div class="input-group">Ángulo (°): <input type="number" id="trig-a" value="45" min="0" max="360"></div>
+            <button class="calc-btn" onclick="calcTrig()">PROCESAR ÁNGULO</button>
+            <div id="res-trig" class="result">> Sen / Cos / Tan</div>
+        </div>
+        <div class="visual"><canvas id="chartTrig"></canvas></div>
+    </section>
+
+    <section id="circuitos" class="section">
+        <div class="controls">
+            <h3>Análisis Eléctrico y Ley de Ohm (Max 9)</h3>
+            <div class="info-block">
+                <strong>¿Qué hace?</strong> Evalúa circuitos eléctricos reduciendo el arreglo a una Resistencia Equivalente ($R_T$) y calculando la Corriente Eléctrica ($I$) neta.<br>
+                <strong>Distribución Real:</strong> <br>
+                • <em>Serie:</em> Las resistencias se ubican de forma consecutiva (una al lado de la otra). Se suman: $R_T = \sum R_n$.<br>
+                • <em>Paralelo:</em> Se apilan verticalmente (una abajo de la otra), dividiendo la corriente. Se calcula: $R_T = 1 / (\sum 1/R_n)$.<br>
+                <strong>Dinámica Física:</strong> La corriente se calcula con la Ley de Ohm ($I = V / R_T$). La velocidad de la animación es proporcional a la corriente ($I$) real.
+            </div>
+            <div class="input-group" style="background: rgba(0,242,255,0.05); padding: 10px; border-radius: 6px; border: 1px dashed var(--primary);">
+                Fuente de Voltaje (V): <input type="number" id="c-voltaje" value="12" min="1"> Volts
+            </div>
+            <div style="margin-bottom: 15px; display:flex; gap:10px; margin-top:10px;">
+                <button class="action-btn" onclick="addResistenciaRow()">➕ Añadir Resistencia</button>
+                <button class="action-btn" onclick="removeResistenciaRow()">❌ Quitar Resistencia</button>
+            </div>
+            <div id="circuitos-container" class="dynamic-container"></div>
+            <div style="display: flex; gap: 10px;">
+                <button class="calc-btn" onclick="calcCircuitos('serie')" style="flex:1;">MODO SERIE (Al lado)</button>
+                <button class="calc-btn" onclick="calcCircuitos('paralelo')" style="flex:1; border-color: var(--accent); color: var(--accent);">MODO PARALELO (Abajo)</button>
+            </div>
+            <div id="res-circuitos" class="result">> RT: - Ω | Corriente: - A</div>
+        </div>
+        <div class="visual">
+            <span style="font-size: 0.75rem; color: var(--primary); margin-bottom: 12px; font-family: 'Orbitron'; font-weight: bold;">FLUJO DE ELECTRONES DINÁMICO (LEY DE OHM)</span>
+            <canvas id="circuitCanvas" width="400" height="300"></canvas>
+        </div>
+    </section>
+</main>
+
+<script>
+    let charts = {};
+    let animationId;
+    let offset = 0;
+    let currentCircuitType = 'serie';
+    let currentRtValue = 10;
+    let currentVoltaje = 12;
+    let currentResistancesCount = 0;
+
+    function showSection(id, btn) {
+        document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+        document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+        btn.classList.add('active');
+        
+        cancelAnimationFrame(animationId);
+        if (id === 'circuitos') {
+            triggerCircuitAnimation();
+        }
+    }
+
+    function updateChart(id, config) {
+        if (charts[id]) charts[id].destroy();
+        charts[id] = new Chart(document.getElementById(id), config);
+    }
+
+    // --- MANEJO DINÁMICO DE FRACCIONES ---
+    let fraccionCount = 0;
+    function addFraccionRow() {
+        fraccionCount++;
+        const container = document.getElementById('fracciones-container');
+        const div = document.createElement('div');
+        div.className = 'input-group';
+        div.id = `f-row-${fraccionCount}`;
+        
+        let opSelector = '';
+        if (fraccionCount > 1) {
+            opSelector = `
+                <select id="f-op-${fraccionCount}" style="border-color: var(--primary)">
+                    <option value="+">+</option>
+                    <option value="-">-</option>
+                    <option value="*">×</option>
+                    <option value="/">÷</option>
+                </select>
+            `;
+        }
+        
+        div.innerHTML = `
+            ${opSelector}
+            <span style="font-family:'Orbitron'; font-size:0.85rem;">Frac ${fraccionCount}:</span>
+            <input type="number" id="f-n-${fraccionCount}" value="1">
+            <span>/</span>
+            <input type="number" id="f-d-${fraccionCount}" value="${fraccionCount * 2}">
+        `;
+        container.appendChild(div);
+    }
+
+    function removeFraccionRow() {
+        if (fraccionCount > 1) {
+            document.getElementById(`f-row-${fraccionCount}`).remove();
+            fraccionCount--;
+        }
+    }
+
+    // --- MANEJO DINÁMICO DE RESISTENCIAS ---
+    let resistenciaCount = 0;
+    function addResistenciaRow() {
+        if (resistenciaCount >= 9) return;
+        resistenciaCount++;
+        const container = document.getElementById('circuitos-container');
+        const div = document.createElement('div');
+        div.className = 'input-group';
+        div.id = `r-row-${resistenciaCount}`;
+        div.innerHTML = `
+            <span style="font-family:'Orbitron'; font-size:0.85rem;">Resist ${resistenciaCount}:</span>
+            <input type="number" id="c-r${resistenciaCount}" value="${10 * resistenciaCount}" min="1">
+            <span>Ω</span>
+        `;
+        container.appendChild(div);
+        currentResistancesCount = resistenciaCount;
+    }
+
+    function removeResistenciaRow() {
+        if (resistenciaCount > 1) {
+            document.getElementById(`r-row-${resistenciaCount}`).remove();
+            resistenciaCount--;
+            currentResistancesCount = resistenciaCount;
+        }
+    }
+
+    // --- LÓGICA DE PROCESAMIENTO ---
+    function obtenerMCD(a, b) {
+        return b === 0 ? Math.abs(a) : obtenerMCD(b, a % b);
+    }
+
+    function calcFracciones() {
+        if (fraccionCount === 0) return;
+
+        let numAcumulado = parseFloat(document.getElementById('f-n-1').value) || 0;
+        let denAcumulado = parseFloat(document.getElementById('f-d-1').value) || 1;
+        
+        let chartLabels = ['Frac 1'];
+        let chartData = [numAcumulado / denAcumulado];
+
+        for (let i = 2; i <= fraccionCount; i++) {
+            let n = parseFloat(document.getElementById(`f-n-${i}`).value) || 0;
+            let d = parseFloat(document.getElementById(`f-d-${i}`).value) || 1;
+            let op = document.getElementById(`f-op-${i}`).value;
+
+            chartLabels.push(`Frac ${i}`);
+            chartData.push(n / d);
+
+            if (op === '+') {
+                numAcumulado = numAcumulado * d + n * denAcumulado;
+                denAcumulado = denAcumulado * d;
+            } else if (op === '-') {
+                numAcumulado = numAcumulado * d - n * denAcumulado;
+                denAcumulado = denAcumulado * d;
+            } else if (op === '*') {
+                numAcumulado = numAcumulado * n;
+                denAcumulado = denAcumulado * d;
+            } else if (op === '/') {
+                numAcumulado = numAcumulado * d;
+                denAcumulado = denAcumulado * n;
+            }
+        }
+
+        const mcd = obtenerMCD(numAcumulado, denAcumulado);
+        const numSimplificado = numAcumulado / mcd;
+        const denSimplificado = denAcumulado / mcd;
+        const decimal = numSimplificado / denSimplificado;
+
+        document.getElementById('res-fracciones').innerHTML = `> FRACCIÓN REDUCIDA: ${numSimplificado}/${denSimplificado}\n> EQUIVALENTE DECIMAL: ${decimal.toFixed(4)}`;
+        
+        chartLabels.push('TOTAL');
+        chartData.push(decimal);
+
+        updateChart('chartFracciones', {
+            type: 'bar',
+            data: {
+                labels: chartLabels,
+                datasets: [{
+                    label: 'Tamaño en decimal',
+                    data: chartData,
+                    backgroundColor: chartLabels.map(l => l === 'TOTAL' ? '#ff0055' : '#00f2ff')
+                }]
+            },
+            options: {
+                scales: { y: { grid: { color: '#222' }, ticks: { color: '#fff' } }, x: { ticks: { color: '#fff' } } },
+                plugins: { legend: { display: false } }
+            }
+        });
+    }
+
+    function calcDistancia() {
+        const x1 = parseFloat(document.getElementById('ga-x1').value) || 0;
+        const y1 = parseFloat(document.getElementById('ga-y1').value) || 0;
+        const x2 = parseFloat(document.getElementById('ga-x2').value) || 0;
+        const y2 = parseFloat(document.getElementById('ga-y2').value) || 0;
+        
+        const d = Math.sqrt(Math.pow(x2 - x1, 2) + Math.pow(y2 - y1, 2));
+        document.getElementById('res-ga').innerText = `> DISTANCIA TOTAL: ${d.toFixed(4)} unidades`;
+        
+        updateChart('chartGA', {
+            type: 'scatter',
+            data: {
+                datasets: [{
+                    label: 'Trayectoria',
+                    data: [{x: x1, y: y1}, {x: x2, y: y2}],
+                    showLine: true,
+                    borderColor: '#00f2ff',
+                    backgroundColor: '#ff0055',
+                    pointRadius: 6
+                }]
+            },
+            options: {
+                scales: { 
+                    x: { grid: {color: '#222'}, ticks:{color:'#fff'} }, 
+                    y: { grid: {color: '#222'}, ticks:{color:'#fff'} } 
+                }
+            }
+        });
+    }
+
+    function calcTrig() {
+        const deg = parseFloat(document.getElementById('trig-a').value) || 0;
+        const rad = deg * Math.PI / 180;
+        const s = Math.sin(rad);
+        const c = Math.cos(rad);
+        const t = Math.abs(deg % 90 === 0 && deg % 180 !== 0) ? 'Indefinido' : Math.tan(rad).toFixed(4);
+        
+        document.getElementById('res-trig').innerHTML = `> SENO: ${s.toFixed(4)}\n> COSENO: ${c.toFixed(4)}\n> TANGENTE: ${t}`;
+        
+        updateChart('chartTrig', {
+            type: 'radar',
+            data: {
+                labels: ['Seno', 'Coseno', 'Tangente (Truncada)'],
+                datasets: [{
+                    label: `Ángulo ${deg}°`,
+                    data: [s, c, t !== 'Indefinido' ? Math.max(-1, Math.min(1, parseFloat(t))) : 0],
+                    borderColor: '#00f2ff',
+                    backgroundColor: 'rgba(0,242,255,0.1)',
+                    pointBackgroundColor: '#ff0055'
+                }]
+            },
+            options: {
+                scales: { r: { grid: {color: '#333'}, angleLines: {color: '#333'}, pointLabels: {color: '#fff'} } }
+            }
+        });
+    }
+
+    function calcCircuitos(tipo) {
+        currentCircuitType = tipo;
+        currentVoltaje = parseFloat(document.getElementById('c-voltaje').value) || 12;
+        if (currentVoltaje <= 0) currentVoltaje = 1;
+
+        let inversoSum = 0;
+        let serieSum = 0;
+
+        for (let i = 1; i <= resistenciaCount; i++) {
+            let rVal = parseFloat(document.getElementById(`c-r${i}`).value) || 1;
+            if(rVal <= 0) rVal = 1; 
+            serieSum += rVal;
+            inversoSum += (1 / rVal);
+        }
+
+        currentRtValue = (tipo === 'serie') ? serieSum : (1 / inversoSum);
+        
+        const corriente = currentVoltaje / currentRtValue;
+
+        document.getElementById('res-circuitos').innerHTML = `> RESISTENCIA TOTAL (${tipo.toUpperCase()}): ${currentRtValue.toFixed(4)} Ω\n> CORRIENTE NETA (I): ${corriente.toFixed(4)} Amperios`;
+        
+        triggerCircuitAnimation();
+    }
+
+    // --- ANIMACIONES DEL CANVAS ---
+    function triggerCircuitAnimation() {
+        const canvas = document.getElementById('circuitCanvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        if (animationId) cancelAnimationFrame(animationId);
+
+        function draw() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.lineWidth = 3;
+            ctx.strokeStyle = "#333";
+            
+            const n = currentResistancesCount;
+
+            if (currentCircuitType === 'serie') {
+                ctx.beginPath();
+                ctx.rect(40, 70, 320, 150);
+                ctx.stroke();
+
+                const startX = 50;
+                const endX = 350;
+                const step = (endX - startX) / (n + 1);
+
+                for (let i = 0; i < n; i++) {
+                    let rx = startX + step * (i + 1) - 15;
+                    ctx.fillStyle = "#111";
+                    ctx.fillRect(rx, 60, 30, 20);
+                    ctx.strokeStyle = "#ff0055";
+                    ctx.strokeRect(rx, 60, 30, 20);
+                    
+                    ctx.fillStyle = "#fff";
+                    ctx.font = "bold 9px 'Orbitron'";
+                    ctx.fillText(`R${i+1}`, rx + 6, 52);
+                }
+            } else {
+                ctx.beginPath();
+                ctx.moveTo(40, 145); ctx.lineTo(120, 145);
+                ctx.moveTo(280, 145); ctx.lineTo(360, 145);
+                ctx.stroke();
+
+                if (n > 1) {
+                    ctx.beginPath();
+                    ctx.moveTo(120, 60); ctx.lineTo(120, 60 + (n-1)*28);
+                    ctx.moveTo(280, 60); ctx.lineTo(280, 60 + (n-1)*28);
+                    ctx.stroke();
+                }
+
+                for (let i = 0; i < n; i++) {
+                    let ry = 60 + (i * 28);
+                    ctx.beginPath();
+                    ctx.moveTo(120, ry); ctx.lineTo(145, ry);
+                    ctx.moveTo(255, ry); ctx.lineTo(280, ry);
+                    ctx.stroke();
+
+                    ctx.fillStyle = "#111";
+                    ctx.fillRect(145, ry - 10, 110, 20);
+                    ctx.strokeStyle = "#ff0055";
+                    ctx.strokeRect(145, ry - 10, 110, 20);
+
+                    ctx.fillStyle = "#fff";
+                    ctx.font = "bold 9px 'Orbitron'";
+                    ctx.fillText(`R${i+1}`, 190, ry + 4);
+                }
+            }
+
+            const corrienteCalculada = currentVoltaje / currentRtValue;
+            const speed = Math.max(0.2, Math.min(12, corrienteCalculada * 8)); 
+            offset += speed;
+            if (offset > 40) offset = 0;
+
+            ctx.strokeStyle = "#00f2ff";
+            ctx.setLineDash([5, 15]);
+            ctx.lineDashOffset = -offset;
+
+            if (currentCircuitType === 'serie') {
+                ctx.strokeRect(40, 70, 320, 150);
+            } else {
+                ctx.beginPath();
+                ctx.moveTo(40, 145); ctx.lineTo(120, 145);
+                ctx.stroke();
+
+                for(let i=0; i<n; i++) {
+                    let ry = 60 + (i * 28);
+                    ctx.beginPath();
+                    ctx.moveTo(120, 145); ctx.lineTo(120, ry); ctx.lineTo(280, ry); ctx.lineTo(280, 145);
+                    ctx.stroke();
+                }
+
+                ctx.beginPath();
+                ctx.moveTo(280, 145); ctx.lineTo(360, 145);
+                ctx.stroke();
+            }
+            
+            ctx.setLineDash([]);
+            animationId = requestAnimationFrame(draw);
+        }
+        draw();
+    }
+
+    window.onload = function() {
+        // Inicializar filas de datos ocultas para cuando el usuario navegue a ellas
+        addFraccionRow();
+        addFraccionRow();
+        calcFracciones();
+
+        addResistenciaRow();
+        addResistenciaRow();
+        addResistenciaRow();
+        calcCircuitos('serie');
+    };
+</script>
+
+</body>
+</html>
